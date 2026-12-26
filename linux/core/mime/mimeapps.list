@@ -13,7 +13,7 @@ text/plain=nvim.desktop;
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 
 [Added Associations]
-application/pdf=org.pwmt.zathura.desktop;
+application/pdf=firefox.desktop;org.pwmt.zathura.desktop;
 image/jpeg=feh.desktop;
 image/png=feh.desktop;
 x-scheme-handler/http=firefox.desktop;

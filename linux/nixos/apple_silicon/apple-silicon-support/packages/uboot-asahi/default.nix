@@ -4,16 +4,24 @@
   buildUBoot,
   m1n1,
   linux-asahi,
+  fetchpatch2,
 }:
 
 buildUBoot rec {
   src = fetchFromGitHub {
     owner = "AsahiLinux";
     repo = "u-boot";
-    rev = "asahi-v2026.07-2";
-    hash = "sha256-9E79VceZcPw55zj6BBwgIBP/2OrHRS/w3ypGyOWfE6U=";
+    rev = "asahi-v2026.07-3";
+    hash = "sha256-GOuoDg0d77fXMZMzoeBfKqIPlZUZCDnD+OHy+q6o/JY=";
   };
-  version = "2026.07-2-asahi";
+  version = "2026.07-3-asahi";
+
+  patches = [
+    (fetchpatch2 {
+      url = "https://github.com/u-boot/u-boot/commit/d610f703f937ebf7681e5cc36905586666e7ceb8.patch?full_index=1";
+      hash = "sha256-1ZmUUWF39EAkqHs+ZAljoMF1RDzNnVde9UKd1mZSIcg=";
+    })
+  ];
 
   defconfig = "apple_m1_defconfig";
   extraMeta.platforms = [ "aarch64-linux" ];

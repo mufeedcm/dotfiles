@@ -85,6 +85,9 @@
     waybar
     rofi
     firefox
+
+    ladybird
+
     zoxide
     kmonad
     hyprlock
@@ -119,6 +122,13 @@
     brightnessctl
     playerctl
     btop
+    copyq
+
+    (python3.withPackages (ps: [
+                           ps.reportlab
+                           ps.requests
+                           ps.beautifulsoup4
+    ]))
 
     rnote
     typst
@@ -130,6 +140,13 @@
     claude-code
     github-copilot-cli
 
+
+    #pdf_stuff
+    ghostscript
+    exiftool
+    qpdf
+    pandoc
+
     inputs.anchal.packages.${pkgs.system}.anchal
  ];
 
@@ -139,6 +156,7 @@ fonts.packages = with pkgs; [
   nerd-fonts.jetbrains-mono
   noto-fonts
   noto-fonts-color-emoji
+  (google-fonts.override { fonts = [ "PatrickHand" "Caveat" ]; })
 ];
 
 fonts.fontconfig = {

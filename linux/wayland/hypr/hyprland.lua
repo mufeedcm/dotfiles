@@ -284,6 +284,7 @@ hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/scripts/ncmpcpp_toggle.sh"
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/scripts/wifi_menu.sh"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/scripts/bluetooth_menu.sh"))
 hl.bind(shiftMod .. " + B", hl.dsp.exec_cmd("~/.config/scripts/books_list.sh"))
+hl.bind(shiftMod .. " + N", hl.dsp.exec_cmd("~/.config/scripts/notes_list.sh"))
 
 hl.bind(shiftMod .. " + K", hl.dsp.exec_cmd("~/.config/scripts/volume_bar.sh up"), { repeating = true })
 hl.bind(shiftMod .. " + J", hl.dsp.exec_cmd("~/.config/scripts/volume_bar.sh down"), { repeating = true })
@@ -319,16 +320,6 @@ hl.on("workspace.created", function(ws)
 end)
 hl.bind(mainMod .. " + N", hl.dsp.workspace.toggle_special("emacs"))
 
-hl.window_rule({
-    name  = "zathura-current-workspace",
-    match = { class = "^(Zathura)$" },
-    workspace = "current",
-})
-hl.window_rule({
-    name  = "zathura-org-current-workspace",
-    match = { class = "^(org.pwmt.zathura)$" },
-    workspace = "current",
-})
 
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
@@ -409,4 +400,10 @@ hl.window_rule({
 
     move  = "20 monitor_h-120",
     float = true,
+})
+
+hl.window_rule({
+    name   = "float-center-safe",
+    match  = { float = true },
+    center = true,
 })

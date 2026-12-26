@@ -117,7 +117,7 @@ zvm_vi_yank () {
   zvm_yank
   if [[ "$OS" == "Darwin" ]]; then
     printf %s "${CUTBUFFER}" | pbcopy
-  elif [[ "$OS" == "Linux" ]]; then
+  elif [[ "$OS" == "Linux" && -n "$WAYLAND_DISPLAY" ]]; then
     printf %s "${CUTBUFFER}" | wl-copy
   fi
   zvm_exit_visual_mode
@@ -150,9 +150,120 @@ jumptofolder() {
     | fzf --prompt='open > ' --height=40% --reverse)" 2>/dev/null
   }
 
+pdfclean() {
+  local targets=()
+  local copy_only=()
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -c|--copy-only)
+        copy_only+=("$2")
+        shift 2
+        ;;
+      *)
+        targets+=("$1")
+        shift
+        ;;
+    esac
+  done
+
+  if [[ ${#targets[@]} -eq 0 ]]; then
+    targets=("$PWD")
+  fi
+
+  local item src dst folder
+  for item in "${targets[@]}"; do
+    src="${item:A}"
+    if [[ ! -d "$src" ]]; then
+      echo "Skipping '$item': not a directory."
+      continue
+    fi
+
+    dst="${src}_comp"
+    mkdir -p "$dst"
+    echo "=== Cleaning: $src -> $dst ==="
+
+    find "$src" -type f -print0 | while IFS= read -r -d "" input; do
+      local rel_path="${input#$src/}"
+      local output="$dst/$rel_path"
+      mkdir -p "$(dirname "$output")"
+
+      local is_passthrough=0
+      for folder in "${copy_only[@]}"; do
+        if [[ "$rel_path" == "$folder"/* || "$rel_path" == */"$folder"/* ]]; then
+          is_passthrough=1
+          break
+        fi
+      done
+
+      if (( is_passthrough )) || [[ "${input:l}" != *.pdf ]]; then
+        cp -p "$input" "$output"
+        echo " -> Copied untouched: $rel_path"
+        continue
+      fi
+
+      local tmpdir=$(mktemp -d)
+      local tmp1="$tmpdir/step1.pdf"
+      local tmp2="$tmpdir/step2.pdf"
+      local best_src="$input"
+
+      echo "Processing: $rel_path"
+
+      gs -sDEVICE=pdfwrite \
+         -dCompatibilityLevel=1.5 \
+         -dNOPAUSE -dQUIET -dBATCH \
+         -dDownsampleColorImages=true \
+         -dColorImageDownsampleType=/Bicubic \
+         -dColorImageResolution=200 \
+         -dDownsampleGrayImages=true \
+         -dGrayImageDownsampleType=/Bicubic \
+         -dGrayImageResolution=200 \
+         -dDownsampleMonoImages=true \
+         -dMonoImageDownsampleType=/Subsample \
+         -dMonoImageResolution=300 \
+         -dAutoFilterColorImages=false \
+         -dColorImageFilter=/DCTEncode \
+         -dJPEGQ=85 \
+         -sOutputFile="$tmp1" \
+         "$input"
+
+      if [[ -f "$tmp1" ]] && (( $(stat -c%s "$tmp1") < $(stat -c%s "$input") )); then
+        best_src="$tmp1"
+      fi
+
+      exiftool -all:all= \
+               -XMP:all= \
+               -XMPToolkit= \
+               -o "$tmp2" \
+               "$best_src" >/dev/null 2>&1
+
+      qpdf --empty --pages "$tmp2" 1-z -- --linearize --deterministic-id "$output"
+
+      rm -rf "$tmpdir"
+      echo " -> Saved: $rel_path ($(du -h "$input" | cut -f1) -> $(du -h "$output" | cut -f1))"
+    done
+
+    find "$dst" -type f -print0 | while IFS= read -r -d "" f; do
+      local rel_f="${f#$dst/}"
+      local skip_touch=0
+      for folder in "${copy_only[@]}"; do
+        if [[ "$rel_f" == "$folder"/* || "$rel_f" == */"$folder"/* ]]; then
+          skip_touch=1
+          break
+        fi
+      done
+      (( skip_touch )) || touch -t 202001010000 "$f"
+    done
+    find "$dst" -type d -exec touch -t 202001010000 {} +
+  done
+}
+
+open() {
+  GSK_RENDERER=gl xdg-open "$@" >/dev/null 2>&1 &!
+}
+
 # === Aliases ===
-alias open='xdg-open'
-alias op='xdg-open'
+alias op='open'
 alias cd='z'
 alias ls='ls --color=auto'
 alias la='ls -lahr --color=auto'
