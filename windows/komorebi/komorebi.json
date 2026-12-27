@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LGUG2Z/komorebi/v0.1.41/schema.json",
+  "app_specific_configuration_path": "$Env:KOMOREBI_CONFIG_HOME/applications.json",
+  "window_hiding_behaviour": "Hide",
+  "cross_monitor_move_behaviour": "Insert",
+  "default_workspace_padding": 1,
+  "default_container_padding": 1,
+  "border": true,
+  "border_width": 4,
+  "border_offset": -1,
+  "border_style": "System",
+  "border_colours": {
+    "single": "#d79921",
+    "stack": "#d79921",
+    "monocle": "#d79921",
+    "unfocused": "#3c3836"
+  },
+  "monitors": [
+    {
+      "workspaces": [
+        {
+          "name": "1",
+          "layout": "VerticalStack",
+          "workspace_rules": [
+            { "kind": "Exe", "id": "wezterm-gui.exe", "matching_strategy": "Equals" }
+          ]
+        },
+        {
+          "name": "2",
+          "layout": "VerticalStack",
+          "workspace_rules": [
+            { "kind": "Exe", "id": "firefox.exe", "matching_strategy": "Equals" }
+          ]
+        },
+        { "name": "3", "layout": "VerticalStack" },
+        { "name": "4", "layout": "VerticalStack" },
+        { "name": "5", "layout": "VerticalStack" },
+        { "name": "6", "layout": "VerticalStack" },
+        { "name": "7", "layout": "VerticalStack" },
+        { "name": "8", "layout": "VerticalStack" },
+        { "name": "9", "layout": "VerticalStack" },
+        { "name": "10", "layout": "VerticalStack" }
+      ]
+    }
+  ]
+}

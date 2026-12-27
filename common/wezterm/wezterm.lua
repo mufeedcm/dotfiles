@@ -9,7 +9,8 @@ config.font = wezterm.font_with_fallback({
   'Iosevka Nerd Font',
 })
 config.font_size = 11
-config.default_cursor_style = 'BlinkingBlock'
+-- config.default_cursor_style = 'BlinkingBlock'
+config.default_cursor_style = 'BlinkingBar'   
 config.enable_scroll_bar = true
 config.warn_about_missing_glyphs = false
 config.window_background_opacity = 1.0
@@ -28,6 +29,14 @@ config.hide_tab_bar_if_only_one_tab = true
 
 if wezterm.target_triple:find("linux") then
   config.enable_wayland = false
+end
+
+if wezterm.target_triple:find("windows") then
+  config.default_prog = { 'pwsh.exe', '-NoLogo' }
+  config.font_size = 10
+  config.front_end = 'OpenGL'
+  config.max_fps = 144
+  config.animation_fps = 60
 end
 
 config.color_scheme = nil

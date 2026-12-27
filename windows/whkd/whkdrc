@@ -1,0 +1,83 @@
+.shell powershell
+
+alt + o                 : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
+alt + shift + o         : komorebic reload-configuration
+alt + i                 : komorebic toggle-shortcuts
+
+# alt + shift + return    : Start-Process wezterm-gui
+alt + e                 : Start-Process explorer
+alt + shift + p         : Start-Process "ms-screenclip:"
+
+# ---- windows ----
+alt + shift + x         : komorebic close
+alt + q                 : komorebic close
+alt + shift + space     : komorebic toggle-float
+alt + shift + f         : komorebic toggle-monocle
+alt + m                 : komorebic minimize
+alt + y                 : komorebic toggle-bar
+
+# ---- focus  ----
+alt + left              : komorebic focus left
+alt + right             : komorebic focus right
+alt + up                : komorebic focus up
+alt + down              : komorebic focus down
+
+alt + return            : komorebic promote
+alt + j                 : komorebic cycle-focus next
+alt + k                 : komorebic cycle-focus previous
+alt + shift + oem_4     : komorebic cycle-focus previous # [
+alt + shift + oem_6     : komorebic cycle-focus next     # ]
+alt + h                 : komorebic resize-axis horizontal decrease
+alt + l                 : komorebic resize-axis horizontal increase
+alt + shift + oem_plus  : komorebic resize-axis vertical increase
+alt + shift + oem_minus : komorebic resize-axis vertical decrease
+
+alt + ctrl + h          : komorebic move left
+alt + ctrl + j          : komorebic move down
+alt + ctrl + k          : komorebic move up
+alt + ctrl + l          : komorebic move right
+alt + ctrl + left       : komorebic stack left
+alt + ctrl + right      : komorebic stack right
+alt + ctrl + up         : komorebic stack up
+alt + ctrl + down       : komorebic stack down
+alt + ctrl + u          : komorebic unstack
+alt + ctrl + r          : komorebic retile
+alt + ctrl + p          : komorebic toggle-pause
+alt + x                 : komorebic flip-layout horizontal
+
+alt + shift + l         : Add-Type -AssemblyName System.Windows.Forms; if ([System.Windows.Forms.MessageBox]::Show('Exit komorebi?','Confirm','YesNo') -eq 'Yes') { komorebic stop --whkd --bar }
+alt + shift + s         : Add-Type -AssemblyName System.Windows.Forms; rundll32.exe user32.dll,LockWorkStation; Start-Sleep -Milliseconds 500; [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)
+alt + shift + u         : Add-Type -AssemblyName System.Windows.Forms; if ([System.Windows.Forms.MessageBox]::Show('Shutdown?','Confirm','YesNo') -eq 'Yes') { shutdown /s /t 0 }
+alt + shift + r         : Add-Type -AssemblyName System.Windows.Forms; if ([System.Windows.Forms.MessageBox]::Show('Reboot?','Confirm','YesNo') -eq 'Yes') { shutdown /r /t 0 }
+
+alt + 1                 : komorebic focus-workspace 0
+alt + 2                 : komorebic focus-workspace 1
+alt + 3                 : komorebic focus-workspace 2
+alt + 4                 : komorebic focus-workspace 3
+alt + 5                 : komorebic focus-workspace 4
+alt + 6                 : komorebic focus-workspace 5
+alt + 7                 : komorebic focus-workspace 6
+alt + 8                 : komorebic focus-workspace 7
+alt + 9                 : komorebic focus-workspace 8
+alt + 0                 : komorebic focus-workspace 9
+
+alt + shift + 1         : komorebic move-to-workspace 0
+alt + shift + 2         : komorebic move-to-workspace 1
+alt + shift + 3         : komorebic move-to-workspace 2
+alt + shift + 4         : komorebic move-to-workspace 3
+alt + shift + 5         : komorebic move-to-workspace 4
+alt + shift + 6         : komorebic move-to-workspace 5
+alt + shift + 7         : komorebic move-to-workspace 6
+alt + shift + 8         : komorebic move-to-workspace 7
+alt + shift + 9         : komorebic move-to-workspace 8
+alt + shift + 0         : komorebic move-to-workspace 9
+
+# ---- volume (ALT+SHIFT+K/J/M) ----
+alt + shift + k         : $w = New-Object -ComObject WScript.Shell; 1..2 | ForEach-Object { $w.SendKeys([char]175) }
+alt + shift + j         : $w = New-Object -ComObject WScript.Shell; 1..2 | ForEach-Object { $w.SendKeys([char]174) }
+alt + shift + m         : (New-Object -ComObject WScript.Shell).SendKeys([char]173)
+
+# ---- media (XF86AudioPlay / Next / Prev) ----
+# alt + ctrl + space      : (New-Object -ComObject WScript.Shell).SendKeys([char]179)
+# alt + ctrl + oem_period : (New-Object -ComObject WScript.Shell).SendKeys([char]176)
+# alt + ctrl + oem_comma  : (New-Object -ComObject WScript.Shell).SendKeys([char]177)

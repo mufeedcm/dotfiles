@@ -1,5 +1,6 @@
 (defcfg
   process-unmapped-keys yes
+  windows-sync-keystates none
   macos-dev-names-include (
     "Apple Internal Keyboard / Trackpad"
   )
