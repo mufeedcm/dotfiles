@@ -135,3 +135,20 @@ if ($host.Name -eq 'ConsoleHost' -and (Get-Module -ListAvailable PSReadLine)) {
     }
 }
 
+# prompt
+function prompt {
+    $path = $PWD.Path
+    if ($path -eq $HOME) {
+        $display = "~"
+    } elseif ($path.StartsWith("$HOME\", [System.StringComparison]::OrdinalIgnoreCase)) {
+        $display = "~" + $path.Substring($HOME.Length)
+    } else {
+        $display = $path
+    }
+    "`n`e[36m$display`e[0m`n❯ "
+}
+
+# autostrt psmux
+if (-not $env:TMUX -and $host.Name -eq 'ConsoleHost' -and (Get-Command psmux -ErrorAction SilentlyContinue)) {
+    psmux new-session -s "auto_$PID"
+}
