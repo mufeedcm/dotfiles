@@ -1,8 +1,3 @@
-# Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-# 
-# New-Item -ItemType Directory -Path (Split-Path $PROFILE) -Force | Out-Null
-# Set-Content -Path $PROFILE -Value '$p = "$HOME\dotfiles\windows\powershell\profile.ps1"; if (Test-Path $p) { . $p }'
-
 function la { Get-ChildItem -Force @args }
 
 function Link-Dot {
@@ -44,25 +39,32 @@ function Add-StartupTask {
     param(
         [Parameter(Mandatory)][string]$Name,
         [Parameter(Mandatory)][string]$Exe,
-        [string]$Arguments = ""
+        [string]$Arguments = "",
+        [switch]$Highest
     )
-    $Path = (Get-Command $Exe -ErrorAction SilentlyContinue).Source
+    $Path = if (Test-Path $Exe) {
+        (Resolve-Path $Exe).Path
+    } else {
+        (Get-Command $Exe -ErrorAction SilentlyContinue).Source
+    }
     if (-not $Path) {
-        Write-Warning "$Exe not found on PATH, skipped task: $Name"
+        Write-Warning "$Exe not found, skipped task: $Name"
         return
     }
 
-    $Action    = if ($Arguments) {
-        New-ScheduledTaskAction -Execute $Path -Argument $Arguments
+    $WorkDir = Split-Path $Path -Parent
+    $Action  = if ($Arguments) {
+        New-ScheduledTaskAction -Execute $Path -Argument $Arguments -WorkingDirectory $WorkDir
     } else {
-        New-ScheduledTaskAction -Execute $Path
+        New-ScheduledTaskAction -Execute $Path -WorkingDirectory $WorkDir
     }
     $Trigger   = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
     $Settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
-    $Principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
+    $RunLevel  = if ($Highest) { "Highest" } else { "Limited" }
+    $Principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel $RunLevel
 
     Register-ScheduledTask -TaskName $Name -Action $Action -Trigger $Trigger -Settings $Settings -Principal $Principal -Force | Out-Null
-    Write-Host "Task ready: $Name ($Path)" -ForegroundColor Green
+    Write-Host "Task ready: $Name ($Path | $RunLevel)" -ForegroundColor Green
 }
 
 function Setup-Win {
@@ -85,9 +87,51 @@ function Setup-Win {
     Link-Dot "$Dotfiles\common\tmux\tmux.conf"   "$HOME\.tmux.conf"
     Link-Dot "$Dotfiles\common\kanata"           "$Config\kanata"
     
-    # Startup tasks 
-    Add-StartupTask "Komorebi" "komorebic.exe" "start --whkd"
-    Add-StartupTask "YASB"     "yasb.exe"
-    Add-StartupTask "WezTerm" "wezterm-gui.exe"
-    Add-StartupTask "Kanata" "kanata_windows_gui_winIOv2_x64.exe" "-c `"$Config\kanata\config.kbd`""
+    # Startup tasks
+    Add-StartupTask "Komorebi" "komorebic.exe" "start --whkd" -Highest
+    Add-StartupTask "YASB"     "yasb.exe" -Highest
+    Add-StartupTask "WezTerm"  "wezterm-gui.exe"
+    Add-StartupTask "Kanata"   "kanata_windows_gui_winIOv2_x64.exe" "-c `"$Config\kanata\config.kbd`"" -Highest
+    Add-StartupTask "Anchal"   "$env:LOCALAPPDATA\Programs\Anchal\anchal.exe"
 }
+function Update-Path {
+    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("Path", "User")
+    Write-Host "PATH refreshed." -ForegroundColor Green
+}
+
+Set-Alias refpath Update-Path
+
+function anchal { Start-Process "$env:LOCALAPPDATA\Programs\Anchal\anchal.exe" }
+
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    Invoke-Expression (& { (zoxide init powershell --cmd cd | Out-String) })
+}
+
+if ($host.Name -eq 'ConsoleHost' -and (Get-Module -ListAvailable PSReadLine)) {
+    Set-PSReadLineOption -PredictionSource History
+    Set-PSReadLineOption -PredictionViewStyle InlineView
+
+    Set-PSReadLineOption -EditMode Vi
+    Set-PSReadLineOption -ViModeIndicator Script -ViModeChangeHandler {
+        param($Mode)
+        if ($Mode -eq 'Command') {
+            Write-Host -NoNewline "`e[2 q"  
+        } else {
+            Write-Host -NoNewline "`e[6 q" 
+        }
+    }
+
+    Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function ForwardWord
+
+    Set-PSReadLineKeyHandler -ViMode Command -Key 'p' -Function Paste
+    Set-PSReadLineKeyHandler -ViMode Command -Key 'P' -Function Paste
+
+    Set-PSReadLineKeyHandler -ViMode Command -Chord 'y,y' -ScriptBlock {
+        $line = $null
+        $cursor = $null
+        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+        if ($line) { Set-Clipboard -Value $line }
+    }
+}
+

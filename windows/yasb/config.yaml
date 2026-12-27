@@ -45,7 +45,7 @@ bars:
       - systray
       - clock
       - notifications
-      - power_menu
+      # - power_menu
 widgets:
   palette:
     type: yasb.custom.CustomWidget
@@ -106,6 +106,10 @@ widgets:
     options:
       label: "<span>\uF1EB</span> {wifi_name}"
       label_alt: "<span>\uF1EB</span>"
+      callbacks:
+        on_left: "exec cmd.exe /c start ms-actioncenter:controlcenter/wifi"
+        on_middle: "do_nothing"
+        on_right: "toggle_label"
   volume:
     type: yasb.volume.VolumeWidget
     options:

@@ -38,7 +38,13 @@
         { "name": "6", "layout": "VerticalStack" },
         { "name": "7", "layout": "VerticalStack" },
         { "name": "8", "layout": "VerticalStack" },
-        { "name": "9", "layout": "VerticalStack" },
+        {
+          "name": "9",
+          "layout": "VerticalStack",
+          "workspace_rules": [
+            { "kind": "Exe", "id": "anchal.exe", "matching_strategy": "Equals" }
+          ]
+        },
         { "name": "10", "layout": "VerticalStack" }
       ]
     }
