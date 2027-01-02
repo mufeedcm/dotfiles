@@ -40,8 +40,15 @@
   };
   security.sudo.enable = true;
 
-  nix.settings.max-jobs = 2;
-  nix.settings.cores = 2;
+  nix.settings = {
+    max-jobs = 2;
+    cores = 2;
+    experimental-features = [ "nix-command" "flakes" ];
+    extra-substituters = [ "https://mufeedcm-asahi.cachix.org?priority=50" ];
+    extra-trusted-public-keys = [
+      "mufeedcm-asahi:CjzXqLKR/ZPktQqCRqGSgaO21Phofe4Nb6RvGdidGTU="
+    ];
+  };
 
   programs.hyprland = {
     enable = true;
@@ -86,8 +93,6 @@
     rofi
     firefox
 
-    ladybird
-
     zoxide
     kmonad
     hyprlock
@@ -102,7 +107,7 @@
     nemo
     gh
     pnpm
-    nodejs_latest
+    nodejs
     fastfetch
     emacs
     gcc
@@ -175,10 +180,6 @@ environment.sessionVariables = {
   XCURSOR_SIZE = "24";
 };
 
-  nix.settings.experimental-features = [
-  "nix-command" 
-  "flakes"
-  ];
 
   services.syncthing = {
     enable = true;

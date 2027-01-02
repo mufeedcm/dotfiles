@@ -1,0 +1,42 @@
+name: Build Asahi Kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "linux/nixos/apple_silicon/flake.lock"
+      - "linux/nixos/apple_silicon/apple-silicon-support/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - uses: cachix/cachix-action@v18
+        with:
+          name: mufeedcm-asahi
+          authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+          signingKey: "${{ secrets.CACHIX_SIGNING_KEY }}"
+
+      - name: Build and push linux-asahi kernel
+        run: |
+          nix build --print-build-logs \
+            "./linux/nixos/apple_silicon#nixosConfigurations.mufeedcm.config.boot.kernelPackages.kernel"
