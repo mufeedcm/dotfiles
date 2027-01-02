@@ -11,19 +11,27 @@
 
   # hardware and boot
   hardware.asahi.enable = true; # Enable basic nixos-apple-silicon support.
-    boot = {
-      loader = { # Use the systemd-boot EFI boot loader.
-        systemd-boot.enable = true;
-        efi.canTouchEfiVariables = false;
+  hardware.bluetooth = {
+   enable = true;
+   powerOnBoot = true;
+  };
+  boot = {
+    tmp.cleanOnBoot = true;
+    loader = { # Use the systemd-boot EFI boot loader.
+      systemd-boot = {
+        enable = true;
+        configurationLimit = 2;
       };
-      extraModprobeConfig = "options hid_apple iso_layout=0";  # For ` to < and - to > (for those with US keyboards)
-        kernel.sysctl = {
-          "vm.swappiness" = 100; # Tells the kernel to actively compress idle/cold pages
-          "vm.watermark_boost_factor" = 0;
-          "vm.watermark_scale_factor" = 125;
-          "vm.page-cluster" = 0;
-        };
+      efi.canTouchEfiVariables = false;
     };
+    extraModprobeConfig = "options hid_apple iso_layout=0";  # For ` to < and - to > (for those with US keyboards)
+      kernel.sysctl = {
+        "vm.swappiness" = 100; # Tells the kernel to actively compress idle/cold pages
+        "vm.watermark_boost_factor" = 0;
+        "vm.watermark_scale_factor" = 125;
+        "vm.page-cluster" = 0;
+      };
+  };
 
   zramSwap = {
     enable = true;
@@ -35,14 +43,26 @@
   # nix build and binary cache stuff
   nixpkgs.config.allowUnfree = true;
 
-  nix.settings = {
-    max-jobs = 2;
-    cores = 2;
-    experimental-features = [ "nix-command" "flakes" ];
-    extra-substituters = [ "https://mufeedcm-asahi.cachix.org?priority=50" ];
-    extra-trusted-public-keys = [
-      "mufeedcm-asahi.cachix.org-1:PCJQl6ibRclo0Sp61FQxceROY8M/LfcDojSuffYhzZI="
-    ];
+  nix = {
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
+    optimise = {
+      automatic = true;
+      dates = [ "weekly" ];
+    };
+    settings = {
+      max-jobs = 4;
+      cores = 4;
+      experimental-features = [ "nix-command" "flakes" ];
+      trusted-users = [ "root" "mufeedcm" ];
+      extra-substituters = [ "https://mufeedcm-asahi.cachix.org?priority=50" ];
+      extra-trusted-public-keys = [
+        "mufeedcm-asahi.cachix.org-1:PCJQl6ibRclo0Sp61FQxceROY8M/LfcDojSuffYhzZI="
+      ];
+    };
   };
 
   networking = { # networking
@@ -90,6 +110,7 @@
   # started in user sessions.
   programs = {
     zsh.enable = true;
+    nix-ld.enable = true; # Run unpatched precompiled binaries
     hyprland = {
       enable = true;
       xwayland.enable = true;
@@ -159,6 +180,12 @@
     # Enable the OpenSSH daemon.
     # openssh.enable = true;
 
+    upower.enable = true;                # battery info for waybar and hypridle
+    power-profiles-daemon.enable = true; # switch power modes via powerprofilesctl
+    gvfs.enable = true;                  # trash & network/virtual mounts in nemo
+    udisks2.enable = true;               # auto-mount USB drives in Nemo
+    fstrim.enable = true;                
+
     syncthing = {
       enable = true;
       user = "mufeedcm";
@@ -178,28 +205,52 @@
         Restart = "always";
       };
     };
-
     user.services.mpd = {
+      description = "Music Player Daemon";
       wantedBy = [ "default.target" ];
+      serviceConfig = {
+        ExecStart = "${pkgs.mpd}/bin/mpd --no-daemon";
+        Restart = "on-failure";
+      };
     };
   };
 
 # List packages installed in system profile.
 # You can use https://search.nixos.org/ to find more packages (and options).
-  environment.systemPackages = with pkgs; [ 
-    vim
+  environment.systemPackages = with pkgs; [
+  # main stuff
     git
+    gh
     curl
     wget
-    tmux
+    unzip
+    fd
+    ripgrep
+    fzf
+    zoxide
+    tree
+    btop
+    fastfetch
+
+  # code stuff
+    vim
     neovim
+    emacs
+    tmux
     wezterm
+
+    gcc
+    nodejs
+    pnpm
+    (python3.withPackages (ps: with ps; [
+          beautifulsoup4
+          reportlab
+          requests
+    ]))
+
+  # wayland stuff
     waybar
     rofi
-    firefox
-
-    zoxide
-    kmonad
     hyprlock
     hypridle
     hyprpaper
@@ -207,58 +258,43 @@
     hyprsunset
     hyprshot
     swaynotificationcenter
-    feh
-    zathura
-    nemo
-    gh
-    pnpm
-    nodejs
-    fastfetch
-    emacs
-    gcc
-    syncthing
-    adwaita-icon-theme
-    fd
-    ripgrep
-    fzf
-    tree
-    pwvucontrol
-    unzip
-    mpd
-    ncmpcpp
-
     libnotify
     wl-clipboard
+    copyq
     brightnessctl
     playerctl
-    btop
-    copyq
+    adwaita-icon-theme
 
-    (python3.withPackages (ps: [
-                           ps.reportlab
-                           ps.requests
-                           ps.beautifulsoup4
-    ]))
-
+  # others
+    kmonad
+    syncthing
+    firefox
+    nemo
+    feh
+    zathura
     rnote
-    typst
+    mpd
+    mpc
+    ncmpcpp
+    pwvucontrol
+    kicad
 
-    #ai
+  # pdf and doc stuff
+    typst
+    pandoc
+    ghostscript
+    exiftool
+    qpdf
+
+  # ai stuff
     opencode
     antigravity-cli
     codex
     claude-code
     github-copilot-cli
 
-
-    #pdf_stuff
-    ghostscript
-    exiftool
-    qpdf
-    pandoc
-
-    inputs.anchal.packages.${pkgs.system}.anchal
-    ];
+    inputs.anchal.packages.${pkgs.stdenv.hostPlatform.system}.anchal
+  ];
 
 
 # Copy the NixOS configuration file and link it from the resulting system
